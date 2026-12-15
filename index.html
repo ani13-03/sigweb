@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KUDUS.GEO | WebGIS Klasifikasi Kemiringan Lereng Kabupaten Kudus</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg-main: #09101d;
+    --bg-surface: #111b2e;
+    --bg-elevated: #17233b;
+    --border-subtle: rgba(148, 163, 184, 0.16);
+    --border-strong: rgba(148, 163, 184, 0.3);
+    --accent-primary: #38bdf8;
+    --accent-teal: #2dd4bf;
+    --accent-amber: #fbbf24;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+}
+
+.container {
+    width: 92%;
+    max-width: 1220px;
+    margin: 0 auto;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* ================= PRELOADER ================= */
+.loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: var(--bg-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+.loader.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.loading-content {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.loader-logo {
+    width: 76px;
+    height: 76px;
+    animation: gentleFloat 1.8s ease-in-out infinite;
+}
+
+.loading-content h2 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: 3px;
+    margin-top: 14px;
+    color: var(--text-primary);
+}
+
+.loading-content h2 span {
+    color: var(--accent-primary);
+}
+
+.loading-content p {
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+}
+
+.loader-bar {
+    width: 140px;
+    height: 3px;
+    background: var(--bg-elevated);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 16px;
+}
+
+.loader-progress {
+    width: 45%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-primary), var(--accent-teal));
+    border-radius: 99px;
+    animation: loadSlide 1s ease-in-out infinite;
+}
+
+@keyframes gentleFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+@keyframes loadSlide {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(250%); }
+}
+
+/* ================= NAVBAR ================= */
+header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(9, 16, 29, 0.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.navbar {
+    min-height: 72px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand svg {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+}
+
+.brand-text h2 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+}
+
+.brand-text h2 span {
+    color: var(--accent-primary);
+}
+
+.brand-text small {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.8px;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.nav-links a {
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.nav-links a:hover {
+    color: var(--text-primary);
+}
+
+.nav-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(56, 189, 248, 0.12);
+    color: var(--accent-primary);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.nav-cta:hover {
+    background: var(--accent-primary);
+    color: #06101f;
+}
+
+/* ================= HERO ================= */
+.hero {
+    padding: 76px 0 56px;
+    border-bottom: 1px solid var(--border-subtle);
+    background:
+        radial-gradient(circle at 88% 15%, rgba(56, 189, 248, 0.1), transparent 42%),
+        radial-gradient(circle at 12% 85%, rgba(45, 212, 191, 0.06), transparent 38%);
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 99px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--accent-teal);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+}
+
+.hero-badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-teal);
+}
+
+.hero h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: clamp(30px, 4.4vw, 50px);
+    line-height: 1.16;
+    letter-spacing: -0.02em;
+    margin: 20px 0 16px;
+    max-width: 820px;
+}
+
+.hero h1 span {
+    color: var(--accent-primary);
+}
+
+.hero p {
+    max-width: 680px;
+    font-size: 15.5px;
+    color: var(--text-secondary);
+}
+
+.hero-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+}
+
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent-primary);
+    color: #06101f;
+    padding: 12px 22px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 13.5px;
+    transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.btn-primary:hover {
+    background: #7dd3fc;
+    transform: translateY(-1px);
+}
+
+.btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    padding: 12px 22px;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 13.5px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.btn-secondary:hover {
+    background: var(--bg-elevated);
+    border-color: var(--accent-primary);
+}
+
+/* KPI STRIP */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-top: 44px;
+}
+
+.kpi-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 16px 18px;
+}
+
+.kpi-label {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.kpi-value {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-top: 4px;
+}
+
+.kpi-sub {
+    font-size: 11px;
+    color: var(--accent-teal);
+    margin-top: 2px;
+}
+
+/* ================= SECTIONS ================= */
+section {
+    padding: 64px 0;
+}
+
+.section-header {
+    margin-bottom: 26px;
+}
+
+.section-eyebrow {
+    color: var(--accent-primary);
+    letter-spacing: 1.5px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.section-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: clamp(24px, 3vw, 32px);
+    margin-top: 6px;
+    letter-spacing: -0.01em;
+}
+
+.section-desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+    max-width: 720px;
+    margin-top: 8px;
+}
+
+/* ================= MAP SECTION ================= */
+.map-wrapper {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.map-toolbar {
+    padding: 14px 20px;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.map-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+}
+
+.map-toolbar h3 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.map-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.crs-pill {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-main);
+    border: 1px solid var(--border-subtle);
+    padding: 5px 10px;
+    border-radius: 6px;
+}
+
+.btn-fullscreen {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-primary);
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 5px 12px;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.btn-fullscreen:hover {
+    background: var(--accent-primary);
+    color: #06101f;
+}
+
+.map-frame {
+    width: 100%;
+    height: 640px;
+    border: none;
+    background: #f8fafc;
+    display: block;
+}
+
+.map-footer-bar {
+    padding: 12px 20px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+/* ================= LEGEND ================= */
+.legend-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+}
+
+.legend-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.legend-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+}
+
+.legend-swatch {
+    height: 8px;
+    border-radius: 99px;
+    margin-bottom: 14px;
+}
+
+.legend-degree {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.legend-class {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-primary);
+    margin-top: 2px;
+}
+
+.legend-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 10px;
+    line-height: 1.5;
+}
+
+.legend-risk {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    width: fit-content;
+}
+
+/* ================= METHODOLOGY ================= */
+.method-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.method-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 24px;
+}
+
+.method-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    color: var(--accent-primary);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.method-card h3 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 16.5px;
+    font-weight: 700;
+    margin: 14px 0 8px;
+}
+
+.method-card p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.scientific-note {
+    margin-top: 22px;
+    background: rgba(251, 191, 36, 0.08);
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    border-left: 4px solid var(--accent-amber);
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-size: 13px;
+    color: #fde68a;
+}
+
+.scientific-note strong {
+    color: var(--accent-amber);
+}
+
+/* ================= METADATA TABLE ================= */
+.metadata-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.metadata-row {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 16px;
+    padding: 15px 22px;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 13.5px;
+}
+
+.metadata-row:last-child {
+    border-bottom: none;
+}
+
+.metadata-row strong {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.metadata-row span {
+    color: var(--text-secondary);
+}
+
+/* ================= FOOTER ================= */
+footer {
+    background: #060b14;
+    border-top: 1px solid var(--border-subtle);
+    padding: 36px 0;
+    margin-top: 20px;
+}
+
+.footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.footer-brand strong {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 16px;
+    color: var(--text-primary);
+}
+
+.footer-brand strong span {
+    color: var(--accent-primary);
+}
+
+.footer-brand p,
+.footer-meta p {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+}
+
+.footer-meta {
+    text-align: right;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 960px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .legend-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .method-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .nav-links {
+        display: none;
+    }
+
+    .map-frame {
+        height: 500px;
+    }
+
+    .metadata-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+
+    .footer-meta {
+        text-align: left;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero {
+        padding: 52px 0 40px;
+    }
+
+    .kpi-grid,
+    .legend-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .map-frame {
+        height: 430px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- PRELOADER -->
+<div class="loader" id="loader" aria-hidden="true">
+    <div class="loading-content">
+        <svg class="loader-logo" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 6L88 27.5V70.5L50 92L12 70.5V27.5L50 6Z" stroke="#38bdf8" stroke-width="3" fill="#111b2e"/>
+            <path d="M50 18L77 33.5V64.5L50 80L23 64.5V33.5L50 18Z" stroke="#2dd4bf" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <path d="M24 60L40 42L51 53L63 36L76 60H24Z" fill="rgba(56, 189, 248, 0.2)" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="64" cy="30" r="4" fill="#fbbf24"/>
+        </svg>
+        <h2>KUDUS<span>.GEO</span></h2>
+        <p>MEMUAT PETA KEMIRINGAN LERENG</p>
+        <div class="loader-bar">
+            <div class="loader-progress"></div>
+        </div>
+    </div>
+</div>
+
+<!-- HEADER -->
+<header>
+    <div class="container navbar">
+        <a href="#beranda" class="brand">
+            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 6L88 27.5V70.5L50 92L12 70.5V27.5L50 6Z" stroke="#38bdf8" stroke-width="4.5" fill="#111b2e"/>
+                <path d="M24 60L40 42L51 53L63 36L76 60H24Z" stroke="#2dd4bf" stroke-width="4" stroke-linejoin="round"/>
+                <circle cx="64" cy="30" r="4.5" fill="#fbbf24"/>
+            </svg>
+            <div class="brand-text">
+                <h2>KUDUS<span>.GEO</span></h2>
+                <small>PORTAL WEBGIS KABUPATEN KUDUS</small>
+            </div>
+        </a>
+
+        <nav class="nav-links">
+            <a href="#beranda">Beranda</a>
+            <a href="#peta">Peta Interaktif</a>
+            <a href="#legenda">Klasifikasi Lereng</a>
+            <a href="#metode">Metodologi</a>
+            <a href="#data">Metadata</a>
+        </nav>
+
+        <a href="#peta" class="nav-cta">Buka Peta</a>
+    </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="beranda">
+    <div class="container">
+        <div class="hero-badge">Sistem Informasi Geografis &bull; Kabupaten Kudus</div>
+
+        <h1>
+            Pemetaan Klasifikasi <span>Kemiringan Lereng</span> Kabupaten Kudus
+        </h1>
+
+        <p>
+            Visualisasi spasial kemiringan lereng berbasis data Digital Elevation Model (DEM)
+            menggunakan klasifikasi <strong>R.A. Van Zuidam (1979)</strong> untuk mengidentifikasi
+            zona topografi dan potensi kerawanan gerakan tanah di wilayah Kabupaten Kudus.
+        </p>
+
+        <div class="hero-actions">
+            <a href="#peta" class="btn-primary">Jelajahi Peta Interaktif</a>
+            <a href="#legenda" class="btn-secondary">Lihat Kelas Kelerengan</a>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Cakupan Wilayah</div>
+                <div class="kpi-value">9 Kecamatan</div>
+                <div class="kpi-sub">132 Desa / Kelurahan</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Klasifikasi Lereng</div>
+                <div class="kpi-value">5 Kelas</div>
+                <div class="kpi-sub">0&deg; hingga &gt; 40&deg; (Van Zuidam)</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Sumber Elevasi</div>
+                <div class="kpi-value">DEM 30 m</div>
+                <div class="kpi-sub">Copernicus DEM GLO-30</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Zona Lereng Curam</div>
+                <div class="kpi-value">Utara (Muria)</div>
+                <div class="kpi-sub">Kec. Dawe &amp; Kec. Gebog</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MAP SECTION -->
+<section id="peta">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-eyebrow">Eksplorasi Spasial</div>
+            <h2 class="section-title">Peta Interaktif Kemiringan Lereng</h2>
+            <p class="section-desc">
+                Gunakan kontrol perbesaran (+ / &minus;), geser area peta, atau klik wilayah administrasi
+                untuk melihat informasi detail desa dan kecamatan di Kabupaten Kudus.
+            </p>
+        </div>
+
+        <div class="map-wrapper">
+            <div class="map-toolbar">
+                <div class="map-title-group">
+                    <span class="live-dot"></span>
+                    <h3>Peta Kelerengan Kabupaten Kudus (Layer QGIS)</h3>
+                </div>
+                <div class="map-tools">
+                    <span class="crs-pill">CRS: WGS 84 (EPSG:4326)</span>
+                    <a href="./qgis2web_2026_11_23-21_01_22_344000/index.html" target="_blank" rel="noopener" class="btn-fullscreen">
+                        Layar Penuh &#8599;
+                    </a>
+                </div>
+            </div>
+
+            <iframe
+                class="map-frame"
+                src="./qgis2web_2026_11_23-21_01_22_344000/index.html"
+                title="Peta Klasifikasi Kemiringan Lereng Kabupaten Kudus"
+                loading="lazy"
+                allowfullscreen>
+            </iframe>
+
+            <div class="map-footer-bar">
+                <span>Sumber: Pengolahan Copernicus DEM GLO-30 &amp; Batas Administrasi Kabupaten Kudus (QGIS)</span>
+                <span>Simbologi: 5 Kelas Kemiringan Lereng (satuan derajat)</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- LEGEND SECTION -->
+<section id="legenda">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-eyebrow">Klasifikasi R.A. Van Zuidam (1979)</div>
+            <h2 class="section-title">Legenda Kemiringan Lereng</h2>
+            <p class="section-desc">
+                Pembagian kelas kemiringan lereng dalam satuan derajat (&deg;) beserta karakteristik
+                morfologi dan tingkat potensi kerawanan longsornya.
+            </p>
+        </div>
+
+        <div class="legend-grid">
+            <div class="legend-card">
+                <div>
+                    <div class="legend-swatch" style="background:#1a9641;"></div>
+                    <div class="legend-degree">0&deg; &ndash; 8&deg;</div>
+                    <div class="legend-class">Datar</div>
+                    <p class="legend-desc">
+                        Dominan di wilayah tengah hingga selatan (Kota, Jati, Mejobo, Undaan, Kaliwungu).
+                    </p>
+                </div>
+                <span class="legend-risk">Potensi Longsor: Sangat Rendah</span>
+            </div>
+
+            <div class="legend-card">
+                <div>
+                    <div class="legend-swatch" style="background:#a6d96a;"></div>
+                    <div class="legend-degree">8&deg; &ndash; 15&deg;</div>
+                    <div class="legend-class">Landai</div>
+                    <p class="legend-desc">
+                        Zona transisi kaki perbukitan di sebagian Bae, Jekulo, Dawe bagian selatan, dan Gebog.
+                    </p>
+                </div>
+                <span class="legend-risk">Potensi Longsor: Rendah</span>
+            </div>
+
+            <div class="legend-card">
+                <div>
+                    <div class="legend-swatch" style="background:#ffffbf;"></div>
+                    <div class="legend-degree">15&deg; &ndash; 25&deg;</div>
+                    <div class="legend-class">Agak Curam</div>
+                    <p class="legend-desc">
+                        Perbukitan bergelombang di lereng tengah Gunung Muria dan perbukitan Patiayam (Jekulo).
+                    </p>
+                </div>
+                <span class="legend-risk">Potensi Longsor: Sedang</span>
+            </div>
+
+            <div class="legend-card">
+                <div>
+                    <div class="legend-swatch" style="background:#fdae61;"></div>
+                    <div class="legend-degree">25&deg; &ndash; 40&deg;</div>
+                    <div class="legend-class">Curam</div>
+                    <p class="legend-desc">
+                        Lereng pegunungan aktif di wilayah utara meliputi Desa Menawan, Ternadi, Japan, dan Colo.
+                    </p>
+                </div>
+                <span class="legend-risk" style="color:#fdba74;">Potensi Longsor: Tinggi</span>
+            </div>
+
+            <div class="legend-card">
+                <div>
+                    <div class="legend-swatch" style="background:#d7191c;"></div>
+                    <div class="legend-degree">&gt; 40&deg;</div>
+                    <div class="legend-class">Sangat Curam</div>
+                    <p class="legend-desc">
+                        Tebing terjal dan punggungan puncak Gunung Muria bagian utara (Rahtawu &amp; sekitarnya).
+                    </p>
+                </div>
+                <span class="legend-risk" style="color:#fca5a5;">Potensi Longsor: Sangat Tinggi</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- METHODOLOGY -->
+<section id="metode">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-eyebrow">Alur Pengolahan Spasial</div>
+            <h2 class="section-title">Metodologi Pemetaan</h2>
+            <p class="section-desc">
+                Tahapan penyusunan peta kemiringan lereng dari data elevasi mentah hingga publikasi WebGIS.
+            </p>
+        </div>
+
+        <div class="method-grid">
+            <div class="method-card">
+                <span class="method-step">01</span>
+                <h3>Pra-Pengolahan DEM</h3>
+                <p>
+                    Data Digital Elevation Model (DEM) dipotong (<em>clipping</em>) sesuai poligon batas
+                    administrasi Kabupaten Kudus dan diproyeksikan ke sistem koordinat metrik UTM Zone 49S
+                    agar perhitungan kemiringan akurat.
+                </p>
+            </div>
+
+            <div class="method-card">
+                <span class="method-step">02</span>
+                <h3>Ekstraksi Nilai Slope</h3>
+                <p>
+                    Analisis permukaan (<em>Raster Terrain Analysis &ndash; Slope</em>) dijalankan di QGIS
+                    untuk menghitung sudut kemiringan setiap piksel elevasi dalam satuan derajat (&deg;).
+                </p>
+            </div>
+
+            <div class="method-card">
+                <span class="method-step">03</span>
+                <h3>Reklasifikasi &amp; Simbologi</h3>
+                <p>
+                    Nilai raster diklasifikasikan ulang (<em>Reclassify by Table</em>) menjadi 5 kelas
+                    Van Zuidam (1979), dipadukan dengan layer batas desa, lalu diekspor ke WebGIS.
+                </p>
+            </div>
+        </div>
+
+        <div class="scientific-note">
+            <strong>Catatan Interpretasi:</strong> Kemiringan lereng merupakan faktor pengontrol utama
+            stabilitas lereng secara topografis. Penentuan tingkat risiko bencana longsor secara
+            menyeluruh tetap perlu mempertimbangkan parameter pendukung seperti curah hujan, jenis tanah,
+            struktur geologi, dan tutupan lahan.
+        </div>
+    </div>
+</section>
+
+<!-- METADATA SECTION -->
+<section id="data">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-eyebrow">Spesifikasi Teknis</div>
+            <h2 class="section-title">Metadata &amp; Sumber Data</h2>
+            <p class="section-desc">
+                Rincian dataset dan perangkat lunak yang digunakan dalam penyusunan WebGIS Kabupaten Kudus.
+            </p>
+        </div>
+
+        <div class="metadata-card">
+            <div class="metadata-row">
+                <strong>Wilayah Studi</strong>
+                <span>Kabupaten Kudus, Provinsi Jawa Tengah (9 Kecamatan)</span>
+            </div>
+            <div class="metadata-row">
+                <strong>Data Elevasi (DEM)</strong>
+                <span>Copernicus DEM GLO-30 (Resolusi Spasial 30 Meter)</span>
+            </div>
+            <div class="metadata-row">
+                <strong>Data Batas Administrasi</strong>
+                <span>Batas Administrasi Desa dan Kecamatan Kabupaten Kudus</span>
+            </div>
+            <div class="metadata-row">
+                <strong>Metode Klasifikasi</strong>
+                <span>Klasifikasi Kemiringan Lereng R.A. Van Zuidam (1979) &mdash; 5 Kelas (Derajat)</span>
+            </div>
+            <div class="metadata-row">
+                <strong>Sistem Referensi Koordinat</strong>
+                <span>WGS 84 / UTM Zone 49S (Analisis) &amp; WGS 84 EPSG:4326 (WebGIS)</span>
+            </div>
+            <div class="metadata-row">
+                <strong>Perangkat Lunak</strong>
+                <span>QGIS Desktop &amp; Plugin QGIS2Web (Leaflet JS)</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <div class="container footer-inner">
+        <div class="footer-brand">
+            <strong>KUDUS<span>.GEO</span></strong>
+            <p>Sistem Informasi Geografis Pemetaan Kemiringan Lereng Kabupaten Kudus</p>
+        </div>
+        <div class="footer-meta">
+            <p>Berdasarkan Klasifikasi Kemiringan Lereng R.A. Van Zuidam (1979)</p>
+            <p>Program Studi Informatika &bull; Universitas PGRI Semarang</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+window.addEventListener("load", function () {
+    const loader = document.getElementById("loader");
+    if (loader) {
+        setTimeout(function () {
+            loader.classList.add("hide");
+        }, 450);
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/leaflet-measure.css">
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        </style>
+        <title></title>
+    </head>
+    <body>
+        <div id="map">
+        </div>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet-measure.js"></script>
+        <script src="data/LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1.js"></script>
+        <script>
+        var map = L.map('map', {
+            zoomControl:true, maxZoom:28, minZoom:1
+        }).fitBounds([[-6.98637154178,110.488581557],[-6.58702399178,111.224349165]]);
+        var hash = new L.Hash(map);
+        map.attributionControl.addAttribution('<a href="https://github.com/tomchadwin/qgis2web" target="_blank">qgis2web</a>');
+        var measureControl = new L.Control.Measure({
+            primaryLengthUnit: 'meters',
+            secondaryLengthUnit: 'kilometers',
+            primaryAreaUnit: 'sqmeters',
+            secondaryAreaUnit: 'hectares'
+        });
+        measureControl.addTo(map);
+        var bounds_group = new L.featureGroup([]);
+        var basemap0 = L.tileLayer('http://{s}.tile.openstreetmap.de/tiles/osmde/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="http://openstreetmap.org">OpenStreetMap</a> contributors,<a href="http://creativecommons.org/licenses/by-sa/2.0/">CC-BY-SA</a>',
+            maxZoom: 28
+        });
+        basemap0.addTo(map);
+        function setBounds() {
+        }
+        var img_slope_6_0 = 'data/slope_6_0.png';
+        var img_bounds_slope_6_0 = [[-6.97966,110.75832],[-6.61744,110.97693]];
+        var overlay_slope_6_0 = new L.imageOverlay(img_slope_6_0, img_bounds_slope_6_0);
+        bounds_group.addLayer(overlay_slope_6_0);
+        map.addLayer(overlay_slope_6_0);
+        function pop_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['NAMOBJ'] !== null ? Autolinker.link(String(feature.properties['NAMOBJ'])) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['WADMKC'] !== null ? Autolinker.link(String(feature.properties['WADMKC'])) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['WADMKK'] !== null ? Autolinker.link(String(feature.properties['WADMKK'])) : '') + '</td>\
+                    </tr>\
+                </table>';
+            layer.bindPopup(popupContent, {maxHeight: 400});
+        }
+
+        function style_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1_0(feature) {
+            switch(String(feature.properties['WADMKC'])) {
+                case 'Bae':
+                    return {
+                pane: 'pane_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1',
+                opacity: 1,
+                color: 'rgba(0,0,0,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fillOpacity: 0,
+            }
+                    break;
+                case 'Dawe':
+                    return {
+                pane: 'pane_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1',
+                opacity: 1,
+                color: 'rgba(0,0,0,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fillOpacity: 0,
+            }
+                    break;
+                case 'Gebog':
+                    return {
+                pane: 'pane_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1',
+                opacity: 1,
+                color: 'rgba(0,0,0,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fillOpacity: 0,
+            }
+                    break;
+                case 'Jati':
+                    return {
+                pane: 'pane_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1',
+                opacity: 1,
+                color: 'rgba(0,0,0,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fillOpacity: 0,
+            }
+                    break;
+                case 'Jekulo':
+                    return {
+                pane: 'pane_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1',
+                opacity: 1,
+                color: 'rgba(0,0,0,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fillOpacity: 0,
+            }
+                    break;
+                case 'Kaliwungu':
+                    return {
+                pane: 'pane_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1',
+                opacity: 1,
+                color: 'rgba(0,0,0,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fillOpacity: 0,
+            }
+                    break;
+                case 'Kota Kudus':
+                    return {
+                pane: 'pane_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1',
+                opacity: 1,
+                color: 'rgba(0,0,0,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fillOpacity: 0,
+            }
+                    break;
+                case 'Mejobo':
+                    return {
+                pane: 'pane_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1',
+                opacity: 1,
+                color: 'rgba(0,0,0,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fillOpacity: 0,
+            }
+                    break;
+                case 'Undaan':
+                    return {
+                pane: 'pane_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1',
+                opacity: 1,
+                color: 'rgba(0,0,0,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fillOpacity: 0,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1',
+                opacity: 1,
+                color: 'rgba(0,0,0,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fillOpacity: 0,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1');
+        map.getPane('pane_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1').style.zIndex = 401;
+        map.getPane('pane_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1').style['mix-blend-mode'] = 'normal';
+        var layer_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1 = new L.geoJson(json_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1, {
+            attribution: '<a href=""></a>',
+            pane: 'pane_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1',
+            onEachFeature: pop_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1,
+            style: style_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1_0,
+        });
+        bounds_group.addLayer(layer_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1);
+        map.addLayer(layer_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1);
+        var baseMaps = {};
+        L.control.layers(baseMaps,{'[LapakGIS.com]_BATAS_DESAKEL_AR_EDISI_JULI_2026_<br /><table><tr><td style="text-align: center;"><img src="legend/LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1_Bae0.png" /></td><td>Bae</td></tr><tr><td style="text-align: center;"><img src="legend/LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1_Dawe1.png" /></td><td>Dawe</td></tr><tr><td style="text-align: center;"><img src="legend/LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1_Gebog2.png" /></td><td>Gebog</td></tr><tr><td style="text-align: center;"><img src="legend/LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1_Jati3.png" /></td><td>Jati</td></tr><tr><td style="text-align: center;"><img src="legend/LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1_Jekulo4.png" /></td><td>Jekulo</td></tr><tr><td style="text-align: center;"><img src="legend/LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1_Kaliwungu5.png" /></td><td>Kaliwungu</td></tr><tr><td style="text-align: center;"><img src="legend/LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1_KotaKudus6.png" /></td><td>Kota Kudus</td></tr><tr><td style="text-align: center;"><img src="legend/LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1_Mejobo7.png" /></td><td>Mejobo</td></tr><tr><td style="text-align: center;"><img src="legend/LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1_Undaan8.png" /></td><td>Undaan</td></tr><tr><td style="text-align: center;"><img src="legend/LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1_9.png" /></td><td></td></tr></table>': layer_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1,"slope_6": overlay_slope_6_0,}).addTo(map);
+        map.on("zoomend", function(){
+
+            if (map.hasLayer(layer_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1)) {
+                if (map.getZoom() <= 19 && map.getZoom() >= 5) {
+                    layer_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1.eachLayer(function (layer) {
+                        layer.openTooltip();
+                    });
+                } else {
+                    layer_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1.eachLayer(function (layer) {
+                        layer.closeTooltip();
+                    });
+                }
+            }
+        });
+        setBounds();
+            if (map.hasLayer(layer_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1)) {
+                if (map.getZoom() <= 19 && map.getZoom() >= 5) {
+                    layer_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1.eachLayer(function (layer) {
+                        layer.openTooltip();
+                    });
+                } else {
+                    layer_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1.eachLayer(function (layer) {
+                        layer.closeTooltip();
+                    });
+                }
+            }
+        L.ImageOverlay.include({
+            getBounds: function () {
+                return this._bounds;
+            }
+        });
+        </script>
+    </body>
+</html>
