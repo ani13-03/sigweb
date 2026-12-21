@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
     <head>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -17,13 +17,21 @@
             margin: 0;
         }
         .kudus-popup {
-            min-width: 215px;
+            min-width: 225px;
             line-height: 1.55;
             font-size: 13px;
             color: #0f172a;
+            font-family: Inter, Arial, sans-serif;
         }
-        .kudus-popup div {
-            margin-bottom: 2px;
+        .kudus-popup .row {
+            margin-bottom: 3px;
+        }
+        .kudus-popup .note {
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 11px;
+            color: #475569;
         }
         .leaflet-tooltip.kudus-hover-label {
             background: rgba(9, 16, 29, 0.92);
@@ -34,13 +42,14 @@
             font-size: 11px;
             font-weight: 600;
             box-shadow: none;
+            pointer-events: none;
         }
         </style>
         <title>Peta Kemiringan Lereng Kabupaten Kudus (slope_6)</title>
     </head>
     <body>
-        <div id="map">
-        </div>
+        <div id="map"></div>
+
         <script src="js/qgis2web_expressions.js"></script>
         <script src="js/leaflet.js"></script>
         <script src="js/leaflet.rotatedMarker.js"></script>
@@ -52,12 +61,17 @@
         <script src="js/labels.js"></script>
         <script src="js/leaflet-measure.js"></script>
         <script src="data/LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1.js"></script>
+
         <script>
         var map = L.map('map', {
-            zoomControl:true, maxZoom:28, minZoom:1
-        }).fitBounds([[-6.98637154178,110.488581557],[-6.58702399178,111.224349165]]);
+            zoomControl: true,
+            maxZoom: 28,
+            minZoom: 1
+        }).fitBounds([[-6.98637154178, 110.488581557], [-6.58702399178, 111.224349165]]);
+
         var hash = new L.Hash(map);
         map.attributionControl.addAttribution('<a href="https://github.com/tomchadwin/qgis2web" target="_blank">qgis2web</a>');
+
         var measureControl = new L.Control.Measure({
             primaryLengthUnit: 'meters',
             secondaryLengthUnit: 'kilometers',
@@ -65,133 +79,190 @@
             secondaryAreaUnit: 'hectares'
         });
         measureControl.addTo(map);
+
         var bounds_group = new L.featureGroup([]);
+
         var basemap0 = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
             maxZoom: 28
         });
         basemap0.addTo(map);
-        function setBounds() {
-        }
+
+        function setBounds() {}
+
         var img_slope_6_0 = 'data/slope_6_0.png';
-        var img_bounds_slope_6_0 = [[-6.97966,110.75832],[-6.61744,110.97693]];
-        var overlay_slope_6_0 = new L.imageOverlay(img_slope_6_0, img_bounds_slope_6_0);
+        var img_bounds_slope_6_0 = [[-6.97966, 110.75832], [-6.61744, 110.97693]];
+        var overlay_slope_6_0 = new L.imageOverlay(img_slope_6_0, img_bounds_slope_6_0, { opacity: 0.85 });
         bounds_group.addLayer(overlay_slope_6_0);
         map.addLayer(overlay_slope_6_0);
+
+        // Acuan kelas lereng Van Zuidam (5 kelas) per kecamatan (fallback bila atribut LERENG belum ada)
+        var LERENG_BY_KEC = {
+            'dawe': {
+                lereng: 'Kelas 3–5 (15° – >40° · Agak Curam s.d. Sangat Curam)',
+                longsor: 'Sedang s.d. Sangat Tinggi'
+            },
+            'gebog': {
+                lereng: 'Kelas 2–5 (8° – >40° · Landai s.d. Sangat Curam)',
+                longsor: 'Rendah s.d. Sangat Tinggi'
+            },
+            'jekulo': {
+                lereng: 'Kelas 1–4 (0° – 40° · Datar s.d. Curam)',
+                longsor: 'Sangat Rendah s.d. Tinggi'
+            },
+            'bae': {
+                lereng: 'Kelas 1–3 (0° – 25° · Datar s.d. Agak Curam)',
+                longsor: 'Sangat Rendah s.d. Sedang'
+            },
+            'mejobo': {
+                lereng: 'Kelas 1–2 (0° – 15° · Datar s.d. Landai)',
+                longsor: 'Sangat Rendah s.d. Rendah'
+            },
+            'jati': {
+                lereng: 'Kelas 1–2 (0° – 15° · Datar s.d. Landai)',
+                longsor: 'Sangat Rendah s.d. Rendah'
+            },
+            'kaliwungu': {
+                lereng: 'Kelas 1 (0° – 8° · Datar)',
+                longsor: 'Sangat Rendah'
+            },
+            'kota kudus': {
+                lereng: 'Kelas 1 (0° – 8° · Datar)',
+                longsor: 'Sangat Rendah'
+            },
+            'undaan': {
+                lereng: 'Kelas 1 (0° – 8° · Datar)',
+                longsor: 'Sangat Rendah'
+            }
+        };
 
         function getLerengInfo(kec, props) {
             if (props && props['LERENG']) {
                 return {
                     lereng: String(props['LERENG']),
-                    longsor: String(props['POTENSI_LONGSOR'] || 'Mengacu klasifikasi Van Zuidam')
+                    longsor: String(props['POTENSI_LONGSOR'] || 'Mengacu klasifikasi Van Zuidam'),
+                    sumber: 'Atribut layer'
                 };
             }
-            var k = String(kec || '').toLowerCase().trim();
-            if (k === 'dawe') {
-                return {
-                    lereng: 'Kelas 3–5 (15° – >40° · slope_6)',
-                    longsor: 'Sedang s.d. Sangat Tinggi'
-                };
-            }
-            if (k === 'gebog') {
-                return {
-                    lereng: 'Kelas 2–5 (8° – >40° · slope_6)',
-                    longsor: 'Rendah s.d. Sangat Tinggi'
-                };
-            }
-            if (k === 'jekulo') {
-                return {
-                    lereng: 'Kelas 1–4 (0° – 40° · slope_6)',
-                    longsor: 'Sangat Rendah s.d. Tinggi'
-                };
-            }
-            if (k === 'bae') {
-                return {
-                    lereng: 'Kelas 1–3 (0° – 25° · slope_6)',
-                    longsor: 'Sangat Rendah s.d. Sedang'
-                };
-            }
-            if (k === 'mejobo' || k === 'jati') {
-                return {
-                    lereng: 'Kelas 1–2 (0° – 15° · slope_6)',
-                    longsor: 'Sangat Rendah s.d. Rendah'
-                };
-            }
-            return {
-                lereng: 'Kelas 1 (0° – 8° · slope_6)',
+            var key = String(kec || '').toLowerCase().trim();
+            var match = LERENG_BY_KEC[key] || {
+                lereng: 'Kelas 1 (0° – 8° · Datar)',
                 longsor: 'Sangat Rendah'
+            };
+            return {
+                lereng: match.lereng,
+                longsor: match.longsor,
+                sumber: 'Acuan kecamatan (slope_6)'
             };
         }
 
-        function pop_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1(feature, layer) {
-            var p = feature.properties || {};
-            var desa = p['NAMOBJ'] !== null && p['NAMOBJ'] !== undefined ? String(p['NAMOBJ']) : '-';
-            var kec = p['WADMKC'] !== null && p['WADMKC'] !== undefined ? String(p['WADMKC']) : '-';
-            var kab = p['WADMKK'] !== null && p['WADMKK'] !== undefined ? String(p['WADMKK']) : 'Kudus';
+        function buildFeaturePayload(feature) {
+            var p = (feature && feature.properties) || {};
+            var desa = p['NAMOBJ'] ? String(p['NAMOBJ']) : '-';
+            var kec = p['WADMKC'] ? String(p['WADMKC']) : '-';
+            var kab = p['WADMKK'] ? String(p['WADMKK']) : 'Kudus';
             var info = getLerengInfo(kec, p);
+            return {
+                NAMOBJ: desa,
+                WADMKC: kec,
+                WADMKK: kab,
+                KELAS_LERENG: info.lereng,
+                POTENSI_LONGSOR: info.longsor,
+                SUMBER_LERENG: info.sumber
+            };
+        }
 
-            var popupContent =
+        function buildPopupHtml(payload) {
+            return (
                 '<div class="kudus-popup">' +
-                    '<div><b>Desa:</b> ' + desa + '</div>' +
-                    '<div><b>Kecamatan:</b> ' + kec + '</div>' +
-                    '<div><b>Kabupaten:</b> ' + kab + '</div>' +
-                    '<div><b>Kelerengan:</b> ' + info.lereng + '</div>' +
-                    '<div><b>Potensi longsor:</b> ' + info.longsor + '</div>' +
-                '</div>';
+                    '<div class="row"><b>Desa:</b> ' + payload.NAMOBJ + '</div>' +
+                    '<div class="row"><b>Kecamatan:</b> ' + payload.WADMKC + '</div>' +
+                    '<div class="row"><b>Kabupaten:</b> ' + payload.WADMKK + '</div>' +
+                    '<div class="row"><b>Kelerengan:</b> ' + payload.KELAS_LERENG + '</div>' +
+                    '<div class="row"><b>Potensi longsor:</b> ' + payload.POTENSI_LONGSOR + '</div>' +
+                    '<div class="note">Sumber: ' + payload.SUMBER_LERENG + '</div>' +
+                '</div>'
+            );
+        }
 
-            layer.bindPopup(popupContent, {maxHeight: 400});
-            layer.bindTooltip(desa + ' (' + kec + ')', {
+        var lastSelectedPayload = null;
+
+        function pop_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1(feature, layer) {
+            var payload = buildFeaturePayload(feature);
+
+            if (typeof layer.unbindPopup === 'function') {
+                layer.unbindPopup();
+            }
+            layer.bindPopup(buildPopupHtml(payload), { maxHeight: 400 });
+
+            if (typeof layer.unbindTooltip === 'function') {
+                layer.unbindTooltip();
+            }
+            layer.bindTooltip(payload.NAMOBJ + ' (' + payload.WADMKC + ')', {
                 sticky: true,
+                direction: 'top',
                 className: 'kudus-hover-label'
             });
 
             layer.on('click', function () {
+                lastSelectedPayload = payload;
                 try {
                     window.parent.postMessage({
                         type: 'KUDUS_FEATURE_SELECT',
-                        properties: {
-                            NAMOBJ: desa,
-                            WADMKC: kec,
-                            WADMKK: kab,
-                            KELAS_LERENG: info.lereng,
-                            POTENSI_LONGSOR: info.longsor
-                        }
+                        properties: payload
                     }, '*');
-                } catch (e) {}
+                } catch (err) {}
             });
         }
 
-        function style_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1_0(feature) {
+        function style_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1_0() {
             return {
                 pane: 'pane_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1',
                 opacity: 1,
-                color: 'rgba(0,0,0,0.85)',
+                color: 'rgba(15, 23, 42, 0.9)',
                 dashArray: '',
                 lineCap: 'butt',
                 lineJoin: 'miter',
-                weight: 1.0,
-                fillColor: 'rgba(56,189,248,0.01)',
-                fillOpacity: 0.01
+                weight: 1.1,
+                fillColor: 'rgba(56, 189, 248, 0.02)',
+                fillOpacity: 0.02
             };
         }
 
         map.createPane('pane_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1');
         map.getPane('pane_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1').style.zIndex = 401;
         map.getPane('pane_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1').style['mix-blend-mode'] = 'normal';
-        var layer_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1 = new L.geoJson(json_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1, {
-            attribution: '<a href=""></a>',
-            pane: 'pane_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1',
-            onEachFeature: pop_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1,
-            style: style_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1_0,
-        });
+
+        var layer_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1 = new L.geoJson(
+            json_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1,
+            {
+                attribution: '',
+                pane: 'pane_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1',
+                onEachFeature: pop_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1,
+                style: style_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1_0
+            }
+        );
+
         bounds_group.addLayer(layer_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1);
         map.addLayer(layer_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1);
 
         var baseMaps = {};
         L.control.layers(baseMaps, {
-            '[LapakGIS.com]_BATAS_DESAKEL_AR_EDISI_JULI_2026_': layer_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1,
-            'slope_6': overlay_slope_6_0
-        }).addTo(map);
+            'Batas Desa/Kelurahan (132)': layer_LapakGIScom_BATAS_DESAKEL_AR_EDISI_JULI_2026__1,
+            'slope_6 (Van Zuidam)': overlay_slope_6_0
+        }, { collapsed: true }).addTo(map);
+
+        // Respons permintaan sinkronisasi dari halaman induk (KUDUS.GEO)
+        window.addEventListener('message', function (event) {
+            var data = event && event.data;
+            if (!data || data.type !== 'REQUEST_SELECTED_FEATURE') return;
+            if (lastSelectedPayload) {
+                window.parent.postMessage({
+                    type: 'KUDUS_FEATURE_SELECT',
+                    properties: lastSelectedPayload
+                }, '*');
+            }
+        });
 
         setBounds();
         L.ImageOverlay.include({
