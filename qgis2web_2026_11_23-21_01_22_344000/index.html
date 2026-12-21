@@ -24,7 +24,7 @@
     --text-muted: #64748b;
 }
 
-* {
+- {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -420,7 +420,6 @@ section {
     display: flex;
     align-items: center;
     gap: 10px;
-    flex-wrap: wrap;
 }
 
 .crs-pill {
@@ -445,16 +444,11 @@ section {
     padding: 5px 12px;
     border-radius: 6px;
     transition: all 0.2s ease;
-    cursor: pointer;
 }
 
 .btn-fullscreen:hover {
     background: var(--accent-primary);
     color: #06101f;
-}
-
-.map-stage {
-    position: relative;
 }
 
 .map-frame {
@@ -463,93 +457,6 @@ section {
     border: none;
     background: #f8fafc;
     display: block;
-}
-
-.inspector-card {
-    position: absolute;
-    right: 16px;
-    bottom: 16px;
-    width: min(330px, calc(100% - 32px));
-    background: rgba(9, 16, 29, 0.92);
-    backdrop-filter: blur(12px);
-    border: 1px solid var(--border-strong);
-    border-radius: 12px;
-    padding: 14px 16px;
-    z-index: 20;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-}
-
-.inspector-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-}
-
-.inspector-tag {
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.8px;
-    text-transform: uppercase;
-    color: var(--accent-teal);
-}
-
-.inspector-toggle {
-    background: transparent;
-    border: 1px solid var(--border-subtle);
-    color: var(--text-secondary);
-    border-radius: 6px;
-    padding: 2px 8px;
-    font-size: 11px;
-    cursor: pointer;
-}
-
-.inspector-toggle:hover {
-    color: var(--text-primary);
-    border-color: var(--accent-primary);
-}
-
-.inspector-title {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-.inspector-sub {
-    font-size: 12px;
-    color: var(--text-secondary);
-    margin-top: 2px;
-}
-
-.inspector-metrics {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-top: 10px;
-}
-
-.metric-box {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: 8px;
-    padding: 8px 10px;
-}
-
-.metric-box small {
-    display: block;
-    font-size: 10.5px;
-    color: var(--text-secondary);
-}
-
-.metric-box strong {
-    font-size: 12.5px;
-    color: var(--accent-primary);
-}
-
-.inspector-card.collapsed .inspector-body {
-    display: none;
 }
 
 .map-footer-bar {
@@ -814,7 +721,7 @@ footer {
             <circle cx="64" cy="30" r="4" fill="#fbbf24"/>
         </svg>
         <h2>KUDUS<span>.GEO</span></h2>
-        <p>MEMUAT PETA KEMIRINGAN LERENG (SLOPE_6)</p>
+        <p>MEMUAT PETA KEMIRINGAN LERENG</p>
         <div class="loader-bar">
             <div class="loader-progress"></div>
         </div>
@@ -858,7 +765,7 @@ footer {
         </h1>
 
         <p>
-            Visualisasi spasial kemiringan lereng berbasis raster <strong>slope_6</strong> (turunan DEM)
+            Visualisasi spasial kemiringan lereng berbasis data Digital Elevation Model (DEM)
             menggunakan klasifikasi <strong>R.A. Van Zuidam (1979)</strong> untuk mengidentifikasi
             zona topografi dan potensi kerawanan gerakan tanah di wilayah Kabupaten Kudus.
         </p>
@@ -880,9 +787,9 @@ footer {
                 <div class="kpi-sub">0&deg; hingga &gt; 40&deg; (Van Zuidam)</div>
             </div>
             <div class="kpi-card">
-                <div class="kpi-label">Layer Lereng Aktif</div>
-                <div class="kpi-value">slope_6</div>
-                <div class="kpi-sub">Raster Klasifikasi 5 Kelas</div>
+                <div class="kpi-label">Sumber Elevasi</div>
+                <div class="kpi-value">DEM 30 m</div>
+                <div class="kpi-sub">Copernicus DEM GLO-30</div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-label">Zona Lereng Curam</div>
@@ -901,7 +808,7 @@ footer {
             <h2 class="section-title">Peta Interaktif Kemiringan Lereng</h2>
             <p class="section-desc">
                 Gunakan kontrol perbesaran (+ / &minus;), geser area peta, atau klik wilayah administrasi
-                untuk melihat informasi desa, kecamatan, kabupaten, kelas kelerengan, dan potensi longsor.
+                untuk melihat informasi detail desa dan kecamatan di Kabupaten Kudus.
             </p>
         </div>
 
@@ -909,52 +816,27 @@ footer {
             <div class="map-toolbar">
                 <div class="map-title-group">
                     <span class="live-dot"></span>
-                    <h3>Peta Kelerengan Kabupaten Kudus (Layer slope_6 &amp; Batas Wilayah)</h3>
+                    <h3>Peta Kelerengan Kabupaten Kudus (Layer QGIS)</h3>
                 </div>
                 <div class="map-tools">
-                    <span class="crs-pill">Analisis: EPSG:32749 &bull; Web: EPSG:4326</span>
-                    <button type="button" class="btn-fullscreen" id="btnSyncTooltip">Sinkronkan Caption</button>
-                    <a href="./qgis2web_2026_11_23-21_01_22_344000/index.html?v=4" target="_blank" rel="noopener" class="btn-fullscreen">
+                    <span class="crs-pill">CRS: WGS 84 (EPSG:4326)</span>
+                    <a href="./qgis2web_2026_11_23-21_01_22_344000/index.html" target="_blank" rel="noopener" class="btn-fullscreen">
                         Layar Penuh &#8599;
                     </a>
                 </div>
             </div>
 
-            <div class="map-stage">
-                <iframe
-                    class="map-frame"
-                    id="qgisFrame"
-                    src="./qgis2web_2026_11_23-21_01_22_344000/index.html?v=4"
-                    title="Peta Klasifikasi Kemiringan Lereng Kabupaten Kudus"
-                    loading="lazy"
-                    allowfullscreen>
-                </iframe>
-
-                <aside class="inspector-card" id="inspectorCard" aria-live="polite">
-                    <div class="inspector-head">
-                        <span class="inspector-tag">Caption Wilayah &amp; Lereng</span>
-                        <button type="button" class="inspector-toggle" id="toggleInspector">Ciutkan</button>
-                    </div>
-                    <div class="inspector-body">
-                        <div class="inspector-title" id="infoNamobj">Klik / arahkan ke wilayah di peta</div>
-                        <div class="inspector-sub" id="infoWadmkc">Kecamatan: - &bull; Kab. Kudus</div>
-                        <div class="inspector-metrics">
-                            <div class="metric-box">
-                                <small>Raster Acuan</small>
-                                <strong>slope_6</strong>
-                            </div>
-                            <div class="metric-box">
-                                <small>Kelas Lereng</small>
-                                <strong id="infoSlope">Menunggu data</strong>
-                            </div>
-                        </div>
-                    </div>
-                </aside>
-            </div>
+            <iframe
+                class="map-frame"
+                src="./qgis2web_2026_11_23-21_01_22_344000/index.html"
+                title="Peta Klasifikasi Kemiringan Lereng Kabupaten Kudus"
+                loading="lazy"
+                allowfullscreen>
+            </iframe>
 
             <div class="map-footer-bar">
-                <span>Sumber: Raster <code>slope_6</code> (DEM) &amp; Batas Administrasi Kabupaten Kudus (132 fitur)</span>
-                <span>Simbologi: 5 Kelas Kemiringan Lereng Van Zuidam (derajat)</span>
+                <span>Sumber: Pengolahan Copernicus DEM GLO-30 &amp; Batas Administrasi Kabupaten Kudus (QGIS)</span>
+                <span>Simbologi: 5 Kelas Kemiringan Lereng (satuan derajat)</span>
             </div>
         </div>
     </div>
@@ -967,8 +849,8 @@ footer {
             <div class="section-eyebrow">Klasifikasi R.A. Van Zuidam (1979)</div>
             <h2 class="section-title">Legenda Kemiringan Lereng</h2>
             <p class="section-desc">
-                Pembagian kelas kemiringan lereng pada <code>slope_6</code> dalam satuan derajat (&deg;) beserta
-                karakteristik morfologi dan tingkat potensi kerawanan longsornya.
+                Pembagian kelas kemiringan lereng dalam satuan derajat (&deg;) beserta karakteristik
+                morfologi dan tingkat potensi kerawanan longsornya.
             </p>
         </div>
 
@@ -977,7 +859,7 @@ footer {
                 <div>
                     <div class="legend-swatch" style="background:#1a9641;"></div>
                     <div class="legend-degree">0&deg; &ndash; 8&deg;</div>
-                    <div class="legend-class">Datar (Kelas 1)</div>
+                    <div class="legend-class">Datar</div>
                     <p class="legend-desc">
                         Dominan di wilayah tengah hingga selatan (Kota, Jati, Mejobo, Undaan, Kaliwungu).
                     </p>
@@ -989,7 +871,7 @@ footer {
                 <div>
                     <div class="legend-swatch" style="background:#a6d96a;"></div>
                     <div class="legend-degree">8&deg; &ndash; 15&deg;</div>
-                    <div class="legend-class">Landai (Kelas 2)</div>
+                    <div class="legend-class">Landai</div>
                     <p class="legend-desc">
                         Zona transisi kaki perbukitan di sebagian Bae, Jekulo, Dawe bagian selatan, dan Gebog.
                     </p>
@@ -1001,7 +883,7 @@ footer {
                 <div>
                     <div class="legend-swatch" style="background:#ffffbf;"></div>
                     <div class="legend-degree">15&deg; &ndash; 25&deg;</div>
-                    <div class="legend-class">Agak Curam (Kelas 3)</div>
+                    <div class="legend-class">Agak Curam</div>
                     <p class="legend-desc">
                         Perbukitan bergelombang di lereng tengah Gunung Muria dan perbukitan Patiayam (Jekulo).
                     </p>
@@ -1013,7 +895,7 @@ footer {
                 <div>
                     <div class="legend-swatch" style="background:#fdae61;"></div>
                     <div class="legend-degree">25&deg; &ndash; 40&deg;</div>
-                    <div class="legend-class">Curam (Kelas 4)</div>
+                    <div class="legend-class">Curam</div>
                     <p class="legend-desc">
                         Lereng pegunungan aktif di wilayah utara meliputi Desa Menawan, Ternadi, Japan, dan Colo.
                     </p>
@@ -1025,7 +907,7 @@ footer {
                 <div>
                     <div class="legend-swatch" style="background:#d7191c;"></div>
                     <div class="legend-degree">&gt; 40&deg;</div>
-                    <div class="legend-class">Sangat Curam (Kelas 5)</div>
+                    <div class="legend-class">Sangat Curam</div>
                     <p class="legend-desc">
                         Tebing terjal dan punggungan puncak Gunung Muria bagian utara (Rahtawu &amp; sekitarnya).
                     </p>
@@ -1043,35 +925,36 @@ footer {
             <div class="section-eyebrow">Alur Pengolahan Spasial</div>
             <h2 class="section-title">Metodologi Pemetaan</h2>
             <p class="section-desc">
-                Tahapan penyusunan peta kemiringan lereng dari raster <code>slope_6</code> hingga publikasi WebGIS.
+                Tahapan penyusunan peta kemiringan lereng dari data elevasi mentah hingga publikasi WebGIS.
             </p>
         </div>
 
         <div class="method-grid">
             <div class="method-card">
                 <span class="method-step">01</span>
-                <h3>Standarisasi CRS</h3>
+                <h3>Pra-Pengolahan DEM</h3>
                 <p>
-                    Batas administrasi (132 fitur) dan raster lereng diselaraskan ke <strong>EPSG:32749</strong>
-                    (UTM Zone 49S) agar geometri dan piksel tidak bergeser atau terdistorsi.
+                    Data Digital Elevation Model (DEM) dipotong (<em>clipping</em>) sesuai poligon batas
+                    administrasi Kabupaten Kudus dan diproyeksikan ke sistem koordinat metrik UTM Zone 49S
+                    agar perhitungan kemiringan akurat.
                 </p>
             </div>
 
             <div class="method-card">
                 <span class="method-step">02</span>
-                <h3>Pengayaan Atribut Lereng</h3>
+                <h3>Ekstraksi Nilai Slope</h3>
                 <p>
-                    Nilai kemiringan dari <code>slope_6</code> dipetakan ke popup dan panel caption agar
-                    informasi wilayah serta kelas kelerengan tetap terbaca.
+                    Analisis permukaan (<em>Raster Terrain Analysis &ndash; Slope</em>) dijalankan di QGIS
+                    untuk menghitung sudut kemiringan setiap piksel elevasi dalam satuan derajat (&deg;).
                 </p>
             </div>
 
             <div class="method-card">
                 <span class="method-step">03</span>
-                <h3>Ekspor &amp; Sinkronisasi Leaflet</h3>
+                <h3>Reklasifikasi &amp; Simbologi</h3>
                 <p>
-                    Layer diekspor melalui <code>qgis2web</code> (Leaflet) dan disinkronkan dengan portal
-                    <code>KUDUS.GEO</code> di GitHub Pages.
+                    Nilai raster diklasifikasikan ulang (<em>Reclassify by Table</em>) menjadi 5 kelas
+                    Van Zuidam (1979), dipadukan dengan layer batas desa, lalu diekspor ke WebGIS.
                 </p>
             </div>
         </div>
@@ -1099,15 +982,15 @@ footer {
         <div class="metadata-card">
             <div class="metadata-row">
                 <strong>Wilayah Studi</strong>
-                <span>Kabupaten Kudus, Provinsi Jawa Tengah (9 Kecamatan, 132 Desa/Kelurahan)</span>
+                <span>Kabupaten Kudus, Provinsi Jawa Tengah (9 Kecamatan)</span>
             </div>
             <div class="metadata-row">
-                <strong>Layer Kemiringan Lereng</strong>
-                <span><code>slope_6</code> (Raster Klasifikasi 5 Kelas Van Zuidam)</span>
+                <strong>Data Elevasi (DEM)</strong>
+                <span>Copernicus DEM GLO-30 (Resolusi Spasial 30 Meter)</span>
             </div>
             <div class="metadata-row">
                 <strong>Data Batas Administrasi</strong>
-                <span>Batas Administrasi Desa dan Kecamatan Kabupaten Kudus (<code>NAMOBJ</code>, <code>WADMKC</code>)</span>
+                <span>Batas Administrasi Desa dan Kecamatan Kabupaten Kudus</span>
             </div>
             <div class="metadata-row">
                 <strong>Metode Klasifikasi</strong>
@@ -1115,11 +998,11 @@ footer {
             </div>
             <div class="metadata-row">
                 <strong>Sistem Referensi Koordinat</strong>
-                <span>WGS 84 / UTM Zone 49S (EPSG:32749) &amp; WebGIS Leaflet (EPSG:4326)</span>
+                <span>WGS 84 / UTM Zone 49S (Analisis) &amp; WGS 84 EPSG:4326 (WebGIS)</span>
             </div>
             <div class="metadata-row">
                 <strong>Perangkat Lunak</strong>
-                <span>QGIS, Python (GeoPandas / Rasterstats), &amp; QGIS2Web (Leaflet JS)</span>
+                <span>QGIS Desktop &amp; Plugin QGIS2Web (Leaflet JS)</span>
             </div>
         </div>
     </div>
@@ -1148,144 +1031,9 @@ window.addEventListener("load", function () {
         }, 450);
     }
 });
-
-(function () {
-    const inspectorCard = document.getElementById("inspectorCard");
-    const toggleBtn = document.getElementById("toggleInspector");
-    const syncBtn = document.getElementById("btnSyncTooltip");
-    const frame = document.getElementById("qgisFrame");
-
-    const infoNamobj = document.getElementById("infoNamobj");
-    const infoWadmkc = document.getElementById("infoWadmkc");
-    const infoSlope = document.getElementById("infoSlope");
-
-    // Override per desa (opsional, prioritas paling tinggi)
-    var LERENG_BY_DESA = {
-        "temulus": { kelerengan: "3", potensi: "sedang" }
-    };
-
-    // Acuan per kecamatan (fallback)
-    var LERENG_BY_KEC = {
-        "dawe": { kelerengan: "4", potensi: "tinggi" },
-        "gebog": { kelerengan: "4", potensi: "tinggi" },
-        "jekulo": { kelerengan: "3", potensi: "sedang" },
-        "bae": { kelerengan: "2", potensi: "rendah" },
-        "mejobo": { kelerengan: "3", potensi: "sedang" },
-        "jati": { kelerengan: "2", potensi: "rendah" },
-        "kaliwungu": { kelerengan: "1", potensi: "sangat rendah" },
-        "kota kudus": { kelerengan: "1", potensi: "sangat rendah" },
-        "undaan": { kelerengan: "1", potensi: "sangat rendah" }
-    };
-
-    function getInfo(desa, kec) {
-        var dKey = String(desa || "").toLowerCase().trim();
-        if (LERENG_BY_DESA[dKey]) return LERENG_BY_DESA[dKey];
-        var kKey = String(kec || "").toLowerCase().trim();
-        return LERENG_BY_KEC[kKey] || { kelerengan: "1", potensi: "sangat rendah" };
-    }
-
-    function updateInspectorCard(desa, kec, kab, info) {
-        if (infoNamobj) infoNamobj.textContent = desa;
-        if (infoWadmkc) infoWadmkc.textContent = "kecamatan: " + kec + " • kabupaten: " + kab;
-        if (infoSlope) infoSlope.textContent = info.kelerengan + " (" + info.potensi + ")";
-    }
-
-    function formatPopup(popupEl) {
-        if (!popupEl || popupEl.dataset.kudusFormatted === "1") return;
-
-        var rawText = popupEl.innerText || popupEl.textContent || "";
-        var parts = rawText
-            .split(/\r?\n/)
-            .map(function (s) { return s.trim().toLowerCase(); })
-            .filter(Boolean);
-
-        if (parts.length < 2) return;
-
-        var desa = parts[0] || "-";
-        var kec = parts[1] || "-";
-        var kab = parts[2] || "kudus";
-        var info = getInfo(desa, kec);
-
-        popupEl.dataset.kudusFormatted = "1";
-        popupEl.innerHTML =
-            "<div style='min-width:175px;line-height:1.55;font-size:13px;color:#0f172a'>" +
-                "<div>desa: " + desa + "</div>" +
-                "<div>kecamatan: " + kec + "</div>" +
-                "<div>kabupaten: " + kab + "</div>" +
-                "<div>kelerengan: " + info.kelerengan + "</div>" +
-                "<div>potensi: " + info.potensi + "</div>" +
-            "</div>";
-
-        updateInspectorCard(desa, kec, kab, info);
-    }
-
-    function attachObserver() {
-        if (!frame) return;
-        try {
-            var doc = frame.contentDocument || frame.contentWindow.document;
-            if (!doc || !doc.body) return;
-
-            doc.querySelectorAll(".leaflet-popup-content").forEach(formatPopup);
-
-            if (doc.body.dataset.kudusObserved === "1") return;
-            doc.body.dataset.kudusObserved = "1";
-
-            var observer = new MutationObserver(function (mutations) {
-                mutations.forEach(function (m) {
-                    m.addedNodes.forEach(function (node) {
-                        if (node.nodeType !== 1) return;
-                        if (node.classList && node.classList.contains("leaflet-popup-content")) {
-                            formatPopup(node);
-                        } else if (node.querySelectorAll) {
-                            node.querySelectorAll(".leaflet-popup-content").forEach(formatPopup);
-                        }
-                    });
-                });
-            });
-
-            observer.observe(doc.body, { childList: true, subtree: true });
-        } catch (e) {}
-    }
-
-    if (toggleBtn && inspectorCard) {
-        toggleBtn.addEventListener("click", function () {
-            const collapsed = inspectorCard.classList.toggle("collapsed");
-            toggleBtn.textContent = collapsed ? "Buka" : "Ciutkan";
-        });
-    }
-
-    if (syncBtn) {
-        syncBtn.addEventListener("click", function () {
-            attachObserver();
-            if (frame && frame.contentWindow) {
-                frame.contentWindow.postMessage({ type: "REQUEST_SELECTED_FEATURE" }, "*");
-            }
-        });
-    }
-
-    window.addEventListener("message", function (event) {
-        const data = event.data;
-        if (!data || typeof data !== "object") return;
-        if (data.type === "KUDUS_FEATURE_SELECT" && data.properties) {
-            var p = data.properties;
-            var desa = String(p.NAMOBJ || "-").toLowerCase();
-            var kec = String(p.WADMKC || "-").toLowerCase();
-            var kab = String(p.WADMKK || "kudus").toLowerCase();
-            var info = getInfo(desa, kec);
-            updateInspectorCard(desa, kec, kab, info);
-        }
-    });
-
-    window.addEventListener("load", function () {
-        if (frame) {
-            frame.addEventListener("load", function () {
-                setTimeout(attachObserver, 250);
-            });
-        }
-        setTimeout(attachObserver, 1000);
-    });
-})();
 </script>
 
 </body>
 </html>
+
+nih codingan web ku betulkan dan benerkan sesuai yang itu deh, dan untuk slope nya aku pakai file slope_6
